@@ -65,6 +65,7 @@ import {
   Zap,
   Lightbulb,
   Bell,
+  LogOut,
   type LucideProps,
 } from 'lucide-react';
 
@@ -135,6 +136,7 @@ export const iconMap: Record<string, React.FC<LucideProps>> = {
   Zap,
   Lightbulb,
   Bell,
+  LogOut,
 };
 
 export function DynamicIcon({ name, ...props }: { name: string } & LucideProps) {
@@ -209,4 +211,5 @@ export {
   Zap,
   Lightbulb,
   Bell,
+  LogOut,
 };

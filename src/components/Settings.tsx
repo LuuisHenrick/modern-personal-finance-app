@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Shield,
   Layers,
+  LogOut,
 } from './Icons';
 
 interface DatabaseInfo {
@@ -54,6 +55,7 @@ interface SettingsProps {
   }) => Promise<void>;
   onResetToDefaults: () => Promise<void>;
   onClearAllData: () => Promise<void>;
+  onLogout?: () => void;
 }
 
 const availableIcons = [
@@ -78,6 +80,7 @@ export function Settings({
   onUpdateCategory, 
   onDeleteCategory,
   onExportData,
+  onLogout,
   onImportData,
   onResetToDefaults,
   onClearAllData,
@@ -512,6 +515,25 @@ export function Settings({
                 Limpar Tudo
               </button>
             </div>
+
+            {/* Logout */}
+            {onLogout && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-purple-50 rounded-xl">
+                <div>
+                  <p className="font-medium text-slate-800">Sair da Conta</p>
+                  <p className="text-sm text-slate-500">
+                    Encerra sua sessão e retorna para a tela de login
+                  </p>
+                </div>
+                <button
+                  onClick={onLogout}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 text-white rounded-xl font-medium hover:bg-purple-700 transition-colors"
+                >
+                  <LogOut size={18} />
+                  Sair
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

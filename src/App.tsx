@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDatabase } from '@/hooks/useDatabase';
 import { Layout } from '@/components/Layout';
 import { Dashboard } from '@/components/Dashboard';
@@ -13,13 +13,31 @@ import Manual from '@/components/Manual';
 import { PWAInstallPrompt } from '@/components/PWAInstallPrompt';
 import { QuickAddButton } from '@/components/QuickAddButton';
 import { Database } from './components/Icons';
+import { Login } from '@/components/Login';
 
 type View = 'dashboard' | 'transactions' | 'recurring' | 'accounts' | 'cards' | 'reports' | 'import' | 'settings' | 'manual';
 
 export function App() {
   const [currentView, setCurrentView] = useState<View>('dashboard');
   const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   
+  // Check authentication status on mount
+  useEffect(() => {
+    const checkAuth = () => {
+      const sessionAuth = sessionStorage.getItem('financeapp_auth');
+      const localAuth = localStorage.getItem('financeapp_auth');
+      
+      if (sessionAuth === 'true' || localAuth === 'true') {
+        setIsAuthenticated(true);
+      }
+      setIsCheckingAuth(false);
+    };
+
+    checkAuth();
+  }, []);
+
   const {
     // State
     transactions,
@@ -66,11 +84,48 @@ export function App() {
     clearAllData,
   } = useDatabase();
 
+  // Handle logout
+  const handleLogout = () => {
+    sessionStorage.removeItem('financeapp_auth');
+    sessionStorage.removeItem('financeapp_user');
+    localStorage.removeItem('financeapp_auth');
+    localStorage.removeItem('financeapp_user');
+    setIsAuthenticated(false);
+    setCurrentView('dashboard');
+  };
+
   // Handle quick add button - opens transactions with modal
   const handleQuickAdd = () => {
     setCurrentView('transactions');
     setShowQuickAdd(true);
   };
+
+  // Handle login success
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+  };
+
+  // Auth checking screen
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="relative">
+            <div className="w-20 h-20 border-4 border-purple-500/30 rounded-full animate-pulse"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Database className="w-8 h-8 text-purple-400 animate-bounce" />
+            </div>
+          </div>
+          <p className="mt-4 text-white text-lg font-medium">Verificando autenticação...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show login screen if not authenticated
+  if (!isAuthenticated) {
+    return <Login onLoginSuccess={handleLoginSuccess} />;
+  }
 
   // Loading screen
   if (isLoading || !isInitialized) {
@@ -179,6 +234,7 @@ export function App() {
             onImportData={importData}
             onResetToDefaults={resetToDefaults}
             onClearAllData={clearAllData}
+            onLogout={handleLogout}
           />
         );
       case 'manual':
